@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Judiel Michaella Protasio — Portfolio</title>
+  <meta name="description" content="Portfolio of Judiel Michaella Protasio, BS Information System student at Davao del Norte State College, Panabo City."/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Silkscreen&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --white:  #FFFFFF;
+      --off:    #F5F4F1;
+      --navy:   #0D1B2A;
+      --navy-m: #162233;
+      --navy-l: #1E3050;
+      --gold:   #C8995A;
+      --gold-l: #E2C08A;
+      --gold-d: #9A7040;
+      --muted:  #6B7A8D;
+      --border: #DDE1E7;
+
+      --rail: 96px;
+      --pad-x: clamp(1.5rem, 5vw, 5rem);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+      font-optical-sizing: auto;
+      background: var(--off);
+      color: var(--navy);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    img, video { display: block; max-width: 100%; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
+
+    h1, h2, h3 { font-weight: 750; letter-spacing: -0.03em; line-height: 0.95; }
+    .h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
+    .lede { font-size: 1.1rem; max-width: 34rem; color: var(--muted); }
+
+    /* ═════════ CIRCUIT-TRACE NAV (desktop) ═════════ */
+    .rail {
+      position: fixed; inset: 0 auto 0 0;
+      width: var(--rail);
+      background: var(--navy);
+      z-index: 50;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 1.75rem 0;
+    }
+    .rail-mono {
+      font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em;
+      color: var(--gold); text-decoration: none;
+    }
+    .trace {
+      position: absolute; left: 50%; top: 96px; bottom: 150px;
+      width: 2px; transform: translateX(-50%);
+      background: rgba(200,153,90,0.18);
+    }
+    .trace-fill {
+      position: absolute; inset: 0;
+      background: var(--gold);
+      transform-origin: top; transform: scaleY(0);
+      box-shadow: 0 0 10px rgba(200,153,90,0.6);
+    }
+    .pad {
+      position: absolute; left: 50%;
+      width: 18px; height: 18px;
+      transform: translate(-50%, -50%);
+      background: var(--navy);
+      border: 2px solid rgba(200,153,90,0.45);
+      border-radius: 3px;
+      display: grid; place-items: center;
+      text-decoration: none;
+      transition: border-color .25s, background .25s, box-shadow .25s;
+    }
+    .pad::before {            /* the drilled hole of a solder pad */
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: rgba(200,153,90,0.45);
+      transition: background .25s;
+    }
+    .pad.reached { border-color: var(--gold); }
+    .pad.reached::before { background: var(--gold); }
+    .pad.current { background: var(--gold); box-shadow: 0 0 0 5px rgba(200,153,90,0.18), 0 0 14px rgba(200,153,90,0.7); }
+    .pad.current::before { background: var(--navy); }
+    .pad span {
+      position: absolute; left: calc(100% + 14px); top: 50%;
+      transform: translate(-6px, -50%);
+      background: var(--navy-m); color: var(--gold-l);
+      font-size: 0.8rem; font-weight: 500;
+      padding: 0.3rem 0.7rem; border-radius: 6px;
+      white-space: nowrap; opacity: 0; pointer-events: none;
+      transition: opacity .2s, transform .2s;
+    }
+    .pad:hover span, .pad:focus-visible span { opacity: 1; transform: translate(0, -50%); }
+    .rail-social { margin-top: auto; display: flex; flex-direction: column; gap: 0.9rem; }
+    .rail-social a { color: rgba(255,255,255,0.4); font-size: 1rem; transition: color .2s; }
+    .rail-social a:hover { color: var(--gold); }
+
+    /* ═════════ MOBILE TOPBAR ═════════ */
+    .topbar {
+      display: none;
+      position: fixed; top: 0; left: 0; right: 0; height: 58px;
+      background: var(--navy); z-index: 60;
+      align-items: center; justify-content: space-between;
+      padding: 0 1.25rem;
+    }
+    .topbar-progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--gold); transform-origin: left; transform: scaleX(0); }
+    .topbar button { background: none; border: 0; color: var(--white); font-size: 1.5rem; cursor: pointer; }
+    .mmenu {
+      display: none; position: fixed; top: 58px; left: 0; right: 0;
+      background: var(--navy-m); z-index: 59; padding: 0.5rem 0 1rem;
+    }
+    .mmenu.open { display: block; }
+    .mmenu a { display: block; padding: 0.75rem 1.5rem; color: rgba(255,255,255,0.8); text-decoration: none; font-size: 1.1rem; }
+    .mmenu a:hover { color: var(--gold); }
+
+    main { margin-left: var(--rail); }
+
+    /* ═════════ HERO ═════════ */
+    #hero {
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      padding: 4rem var(--pad-x) 3rem;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      grid-template-rows: 1fr auto;
+      column-gap: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-text { align-self: center; position: relative; z-index: 2; }
+    .hero-school { color: var(--gold-l); font-size: 1rem; margin-bottom: 1.5rem; }
+    .hero-name {
+      font-size: clamp(3.6rem, 9.5vw, 9rem);
+      font-weight: 800;
+      line-height: 0.86;
+      letter-spacing: -0.045em;
+      margin-bottom: 2rem;
+    }
+    .hero-name .l { display: block; }
+    .hero-name .l:nth-child(2) { padding-left: 0.6em; color: transparent; -webkit-text-stroke: 1.5px var(--gold); }
+    .hero-name .dot { color: var(--gold); }
+    .hero-intro { font-size: 1.2rem; font-weight: 300; max-width: 30rem; color: rgba(255,255,255,0.72); margin-bottom: 2.25rem; }
+    .hero-intro strong { color: var(--white); font-weight: 500; }
+
+    .btns { display: flex; gap: 0.85rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.9rem 1.6rem; border-radius: 100px;
+      font: 600 0.95rem/1 'Bricolage Grotesque', sans-serif;
+      text-decoration: none; cursor: pointer; border: 0;
+      transition: transform .2s, background .2s, color .2s, border-color .2s;
+    }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover { background: var(--gold-l); transform: translateY(-2px); }
+    .btn-line { border: 1.5px solid rgba(255,255,255,0.25); color: var(--white); }
+    .btn-line:hover { border-color: var(--gold); color: var(--gold); }
+
+    .hero-photo { align-self: center; justify-self: center; position: relative; z-index: 1; }
+    .arch {
+      width: clamp(240px, 26vw, 360px);
+      aspect-ratio: 7 / 9;
+      border-radius: 999px 999px 18px 18px;
+      background: var(--navy-l);
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 0 10px var(--navy), 0 0 0 11px rgba(200,153,90,0.4);
+    }
+    .arch img { width: 100%; height: 100%; object-fit: cover; }
+    .arch .fallback {
+      position: absolute; inset: 0; display: none;
+      align-items: center; justify-content: center;
+      font-size: 4rem; font-weight: 800; color: var(--gold);
+    }
+    /* gold certification seal overlapping the photo */
+    .seal {
+      position: absolute; left: -48px; bottom: 28px;
+      width: 124px; height: 124px; border-radius: 50%;
+      background: var(--gold); color: var(--navy);
+      display: grid; place-items: center; text-align: center;
+      transform: rotate(-12deg);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .seal text { font: 600 9.5px 'Bricolage Grotesque', sans-serif; letter-spacing: 2.4px; fill: var(--navy); }
+    .seal b { font-size: 1.25rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+
+    .hero-foot {
+      grid-column: 1 / -1;
+      display: flex; flex-wrap: wrap; gap: 2.5rem;
+      padding-top: 2rem; margin-top: 2rem;
+      border-top: 1px solid rgba(200,153,90,0.2);
+      position: relative; z-index: 2;
+    }
+    .hero-foot div { font-size: 0.95rem; color: rgba(255,255,255,0.55); }
+    .hero-foot b { display: block; color: var(--white); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+    .live { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5BD38A; margin-right: 0.45rem; box-shadow: 0 0 0 4px rgba(91,211,138,0.18); vertical-align: middle; }
+
+    /* faint circuit branches behind hero */
+    .hero-traces { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5; }
+
+    /* ═════════ WORK ═════════ */
+    #work { padding: 7rem var(--pad-x) 6rem; }
+    .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 2rem; flex-wrap: wrap; margin-bottom: 3.5rem; }
+
+    /* featured game */
+    .feature {
+      display: grid; grid-template-columns: 1.4fr 1fr; gap: 3rem; align-items: center;
+      background: var(--navy); color: var(--white);
+      border-radius: 28px; padding: clamp(1.25rem, 3vw, 2.5rem);
+      margin-bottom: 2rem;
+    }
+    /* stepped "pixel" corners, a nod to the game's art style */
+    .pixel-frame {
+      --s: 8px;
+      background: var(--gold);
+      padding: 6px;
+      clip-path: polygon(
+        0 calc(var(--s)*3), var(--s) calc(var(--s)*3), var(--s) var(--s), calc(var(--s)*3) var(--s), calc(var(--s)*3) 0,
+        calc(100% - var(--s)*3) 0, calc(100% - var(--s)*3) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s)*3), 100% calc(var(--s)*3),
+        100% calc(100% - var(--s)*3), calc(100% - var(--s)) calc(100% - var(--s)*3), calc(100% - var(--s)) calc(100% - var(--s)), calc(100% - var(--s)*3) calc(100% - var(--s)), calc(100% - var(--s)*3) 100%,
+        calc(var(--s)*3) 100%, calc(var(--s)*3) calc(100% - var(--s)), var(--s) calc(100% - var(--s)), var(--s) calc(100% - var(--s)*3), 0 calc(100% - var(--s)*3)
+      );
+    }
+    .screen { background: var(--navy-l); position: relative; overflow: hidden; }
+    .pixel-frame { display: block; }
+    .pixel-frame .screen { aspect-ratio: 16 / 9; clip-path: inherit; }
+    .screen video { width: 100%; height: 100%; object-fit: cover; }
+    .screen video.pixel { image-rendering: pixelated; }
+    .screen .ph {
+      position: absolute; inset: 0; display: none;
+      flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+      color: rgba(255,255,255,0.35); font-size: 0.8rem;
+    }
+    .screen .ph i { font-size: 1.8rem; color: rgba(200,153,90,0.5); }
+    .pixel-tag { font-family: 'Silkscreen', monospace; color: var(--gold); font-size: 0.85rem; margin-bottom: 0.75rem; }
+    .feature h3 { font-family: 'Silkscreen', monospace; font-weight: 400; font-size: clamp(2.4rem, 4.5vw, 3.8rem); letter-spacing: 0; line-height: 1; margin-bottom: 0.4rem; }
+    .feature .tagline { color: var(--gold-l); font-size: 1.15rem; font-weight: 500; margin-bottom: 1rem; }
+    .feature p.desc { color: rgba(255,255,255,0.68); font-weight: 300; margin-bottom: 1.25rem; }
+    .places { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.75rem; }
+    .places li { font-size: 0.8rem; padding: 0.3rem 0.75rem; border-radius: 100px; border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.75); }
+    .places li.open { border-color: var(--gold); color: var(--gold); }
+    .places li i { margin-right: 0.3rem; }
+
+    /* systems */
+    .systems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .sys { text-decoration: none; display: flex; flex-direction: column; }
+    .sys .screen { border-radius: 18px; aspect-ratio: 16 / 10; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+    .sys:hover .screen, .sys:focus-visible .screen { transform: translateY(-6px); }
+    .sys .kind { font-size: 0.85rem; color: var(--gold-d); font-weight: 600; margin: 1.25rem 0 0.3rem; }
+    .sys h3 { font-size: 1.65rem; margin-bottom: 0.6rem; line-height: 1.05; }
+    .sys h3 i { font-size: 1rem; color: var(--muted); transition: color .2s, transform .2s; display: inline-block; }
+    .sys:hover h3 i { color: var(--gold); transform: translate(3px, -3px); }
+    .sys p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: auto; }
+    .tags span { font-size: 0.78rem; padding: 0.25rem 0.7rem; border-radius: 100px; background: var(--white); border: 1px solid var(--border); color: var(--navy-l); }
+    .feature .tags span { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); color: rgba(255,255,255,0.75); }
+    .demo-chip {
+      position: absolute; right: 10px; bottom: 10px; z-index: 2;
+      background: rgba(13,27,42,0.8); color: var(--gold-l);
+      font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 100px;
+      display: flex; align-items: center; gap: 0.2rem;
+    }
+
+    /* ═════════ ABOUT ═════════ */
+    #about { background: var(--white); padding: 7rem var(--pad-x); }
+    .about-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+    .about-lead { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 400; line-height: 1.3; letter-spacing: -0.015em; margin: 2rem 0 1.5rem; max-width: 36rem; }
+    .about-lead em { font-style: normal; background: linear-gradient(transparent 62%, rgba(200,153,90,0.35) 62%); }
+    .about-body { color: var(--muted); max-width: 34rem; margin-bottom: 1rem; }
+    .wins { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem; max-width: 36rem; }
+    .win { display: flex; gap: 0.9rem; align-items: flex-start; }
+    .win i { font-size: 1.4rem; color: var(--gold); line-height: 1; margin-top: 0.15rem; }
+    .win b { display: block; font-weight: 650; }
+    .win span { font-size: 0.9rem; color: var(--muted); }
+
+    .facts { background: var(--off); border-radius: 24px; padding: 2rem; position: relative; }
+    .facts .mini-arch { width: 120px; aspect-ratio: 7/9; border-radius: 999px 999px 10px 10px; overflow: hidden; background: var(--navy-l); margin-bottom: 1.5rem; position: relative; }
+    .facts .mini-arch img { width: 100%; height: 100%; object-fit: cover; }
+    .facts .mini-arch .fallback { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; font-weight: 800; font-size: 1.8rem; color: var(--gold); }
+    .facts dl { display: grid; gap: 1.1rem; }
+    .facts dt { font-size: 0.85rem; color: var(--muted); }
+    .facts dd { font-weight: 550; font-size: 1.05rem; }
+
+    /* ═════════ SKILLS (spec-sheet rows) ═════════ */
+    #skills { background: var(--navy); color: var(--white); padding: 7rem var(--pad-x); }
+    #skills .lede { color: rgba(255,255,255,0.5); }
+    .spec { margin-top: 3.5rem; border-top: 1px solid rgba(200,153,90,0.25); }
+    .spec-row {
+      display: grid; grid-template-columns: 56px 1fr 1.3fr auto; gap: 2rem; align-items: center;
+      padding: 1.75rem 0; border-bottom: 1px solid rgba(200,153,90,0.25);
+    }
+    .spec-row > i { font-size: 1.6rem; color: var(--gold); }
+    .spec-row h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; }
+    .spec-row p { color: rgba(255,255,255,0.6); font-weight: 300; }
+    .spec-row .tags { justify-content: flex-end; margin: 0; }
+    .spec-row .tags span { background: transparent; border-color: rgba(255,255,255,0.18); color: rgba(255,255,255,0.75); }
+
+    /* ═════════ JOURNEY (horizontal trace) ═════════ */
+    #journey { padding: 7rem var(--pad-x); }
+    .path { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 4rem; position: relative; }
+    .path::before { content: ''; position: absolute; top: 9px; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, rgba(200,153,90,0.35), var(--gold)); }
+    .stop { position: relative; padding-top: 2.75rem; }
+    .stop::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 20px; height: 20px; border-radius: 4px;
+      background: var(--off); border: 2px solid var(--gold);
+      box-shadow: inset 0 0 0 5px var(--off), inset 0 0 0 10px var(--gold);
+    }
+    .stop.now::before { background: var(--gold); box-shadow: 0 0 0 6px rgba(200,153,90,0.2), 0 0 16px rgba(200,153,90,0.6); }
+    .stop .yr { font-size: 0.9rem; font-weight: 600; color: var(--gold-d); margin-bottom: 0.4rem; }
+    .stop h3 { font-size: 1.45rem; margin-bottom: 0.25rem; line-height: 1.05; }
+    .stop .where { font-size: 0.9rem; font-weight: 500; color: var(--navy-l); margin-bottom: 0.6rem; }
+    .stop p { color: var(--muted); font-size: 0.93rem; }
+    .stop.now { background: var(--navy); color: var(--white); border-radius: 20px; padding: 2.75rem 1.5rem 1.5rem; margin-top: -1.5rem; }
+    .stop.now::before { top: 1.5rem; left: 1.5rem; }
+    .stop.now .yr { color: var(--gold); margin-top: 1rem; }
+    .stop.now .where { color: var(--gold-l); }
+    .stop.now p { color: rgba(255,255,255,0.65); }
+
+    /* ═════════ CONTACT ═════════ */
+    #contact { background: var(--navy); color: var(--white); padding: 7rem var(--pad-x) 5rem; }
+    .contact-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(2rem, 6vw, 6rem); }
+    .contact-grid .lede { color: rgba(255,255,255,0.55); margin: 1.5rem 0 2.5rem; }
+    .big-mail {
+      display: inline-block; font-size: clamp(1.15rem, 2.4vw, 1.9rem); font-weight: 650; letter-spacing: -0.02em;
+      color: var(--gold); text-decoration: none; word-break: break-all;
+      border-bottom: 2px solid rgba(200,153,90,0.35); padding-bottom: 0.2rem; transition: border-color .2s;
+    }
+    .big-mail:hover { border-color: var(--gold); }
+    .links { list-style: none; margin-top: 2.25rem; display: grid; gap: 0.25rem; }
+    .links a { display: flex; align-items: center; gap: 0.9rem; padding: 0.65rem 0; text-decoration: none; color: rgba(255,255,255,0.75); transition: color .2s; }
+    .links a:hover { color: var(--gold); }
+    .links i { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: rgba(200,153,90,0.12); color: var(--gold); }
+
+    form.msg { background: var(--navy-m); border-radius: 24px; padding: clamp(1.5rem, 3vw, 2.5rem); border: 1px solid rgba(200,153,90,0.15); }
+    form.msg h3 { font-size: 1.8rem; margin-bottom: 1.75rem; }
+    .field { margin-bottom: 1.25rem; }
+    .field label { display: block; font-size: 0.85rem; color: rgba(255,255,255,0.55); margin-bottom: 0.35rem; }
+    .field input, .field textarea {
+      width: 100%; background: transparent; color: var(--white);
+      border: 0; border-bottom: 1.5px solid rgba(255,255,255,0.18);
+      padding: 0.55rem 0; font: 400 1rem 'Bricolage Grotesque', sans-serif;
+      outline: none; transition: border-color .2s;
+    }
+    .field textarea { resize: vertical; min-height: 110px; }
+    .field input:focus, .field textarea:focus { border-color: var(--gold); }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .form-note { font-size: 0.82rem; color: rgba(255,255,255,0.4); margin-top: 0.9rem; }
+
+    footer {
+      background: var(--navy); color: rgba(255,255,255,0.4);
+      padding: 1.5rem var(--pad-x); font-size: 0.85rem;
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    footer a { color: rgba(255,255,255,0.55); text-decoration: none; margin-left: 1.25rem; }
+    footer a:hover { color: var(--gold); }
+
+    /* ═════════ CONTAINER (keeps very wide screens tidy) ═════════ */
+    #hero, #work, #about, #skills, #journey, #contact, footer {
+      padding-left:  max(var(--pad-x), calc((100% - 1320px) / 2));
+      padding-right: max(var(--pad-x), calc((100% - 1320px) / 2));
+    }
+
+    /* ═════════ HERO: load-in + cursor-lit traces ═════════ */
+    @keyframes rise { from { transform: translateY(105%); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes pop  { from { transform: rotate(-40deg) scale(0); } to { transform: rotate(-12deg) scale(1); } }
+    @keyframes zap  { from { stroke-dashoffset: 0; opacity: 1; } 85% { opacity: 1; } to { stroke-dashoffset: -1400; opacity: 0; } }
+    .hero-name .l { overflow: hidden; }
+    .hero-name .l > span { display: inline-block; animation: rise .9s cubic-bezier(.2,.75,.2,1) both; }
+    .hero-name .l:nth-child(2) > span { animation-delay: .12s; }
+    .hero-name .l:nth-child(3) > span { animation-delay: .24s; }
+    .seal { animation: pop .7s cubic-bezier(.3,1.5,.5,1) .7s both; }
+    .hero-traces.lit {
+      opacity: 1;
+      -webkit-mask-image: radial-gradient(circle 240px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 75%);
+              mask-image: radial-gradient(circle 240px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 75%);
+    }
+    .hero-traces.lit g, .hero-traces.zap g { stroke: var(--gold); }
+    .hero-traces.lit g[fill], .hero-traces.zap g[fill] { fill: var(--gold); stroke: none; }
+    .hero-traces.zap { opacity: 1; }
+    .hero-traces.zap g[fill] { display: none; }
+    .hero-traces.zap path { stroke-dasharray: 90 1400; animation: zap 2.2s ease-in .9s both; filter: drop-shadow(0 0 4px var(--gold)); }
+
+    /* ═════════ MINI RUNNER (inside the RUN MIL! card) ═════════ */
+    .runner-wrap { grid-column: 1 / -1; border-top: 1px dashed rgba(200,153,90,0.3); padding-top: 1.25rem; }
+    .runner-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .runner-head p { font-family: 'Silkscreen', monospace; font-size: 0.8rem; color: var(--gold-l); }
+    .runner-head span { font-family: 'Silkscreen', monospace; font-size: 0.75rem; color: rgba(255,255,255,0.55); }
+    #runner {
+      display: block; width: 100%; height: 130px;
+      background: var(--navy-m); border-radius: 12px;
+      cursor: pointer; touch-action: manipulation;
+      image-rendering: pixelated;
+    }
+
+    /* ═════════ HOVER EFFECTS (only on devices that can hover) ═════════ */
+    @media (hover: hover) {
+      .spec-row { transition: background .3s, padding-left .3s; }
+      .spec-row:hover { background: linear-gradient(90deg, rgba(200,153,90,0.1), transparent 70%); padding-left: 1rem; }
+      .spec-row:hover > i { color: var(--gold-l); }
+    }
+    @media (hover: none) {
+      .sys:hover .screen { transform: none; }
+    }
+
+    /* ═════════ RESPONSIVE ═════════ */
+    /* small laptops / large tablets */
+    @media (max-width: 1100px) {
+      .feature { grid-template-columns: 1fr; gap: 2rem; }
+      .systems { grid-template-columns: 1fr 1fr; }
+      .systems .sys:last-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.5rem; }
+      .systems .sys:last-child .screen { grid-row: 1 / span 5; }
+      .systems .sys:last-child .kind { margin-top: 0; }
+      .spec-row { grid-template-columns: 44px 1fr; row-gap: 0.6rem; column-gap: 1.25rem; }
+      .spec-row p, .spec-row .tags { grid-column: 2; justify-content: flex-start; }
+      .path { grid-template-columns: 1fr 1fr; row-gap: 3rem; }
+      .path::before { display: none; }
+      .stop.now { margin-top: 0; }
+    }
+    /* tablets: rail swaps for a top bar */
+    @media (max-width: 900px) {
+      .rail { display: none; }
+      .topbar { display: flex; }
+      main { margin-left: 0; padding-top: 58px; }
+      #hero { grid-template-columns: 1fr 200px; min-height: auto; padding-top: 3.5rem; padding-bottom: 2.5rem; column-gap: 1.5rem; }
+      .arch { width: 200px; }
+      .seal { left: -36px; bottom: 6px; width: 96px; height: 96px; }
+      .seal b { font-size: 1rem; }
+      .about-grid, .contact-grid { grid-template-columns: 1fr; }
+      .facts { display: grid; grid-template-columns: 120px 1fr; gap: 1.5rem; align-items: start; }
+      .facts .mini-arch { margin: 0; }
+      #work, #about, #skills, #journey, #contact { padding-top: 5rem; padding-bottom: 5rem; }
+    }
+    /* phones */
+    @media (max-width: 640px) {
+      #hero { grid-template-columns: 1fr; row-gap: 2.25rem; padding-top: 2.5rem; }
+      .hero-photo { order: -1; justify-self: start; margin-left: 40px; }
+      .arch { width: 160px; box-shadow: 0 0 0 7px var(--navy), 0 0 0 8px rgba(200,153,90,0.4); }
+      .seal { left: -44px; width: 88px; height: 88px; }
+      .hero-name { font-size: clamp(3rem, 16.5vw, 5.5rem); margin-bottom: 1.5rem; }
+      .hero-name .l:nth-child(2) { padding-left: 0; -webkit-text-stroke-width: 1.2px; }
+      .hero-intro { font-size: 1.05rem; }
+      .hero-foot { gap: 1.25rem 2rem; }
+      .hero-foot div:last-child { flex-basis: 100%; }
+      .btns .btn { flex: 1 1 auto; justify-content: center; }
+      .sec-head { margin-bottom: 2.25rem; }
+      .feature { border-radius: 20px; }
+      .pixel-frame { --s: 5px; padding: 4px; }
+      .systems { grid-template-columns: 1fr; gap: 2.5rem; }
+      .systems .sys:last-child { display: flex; }
+      .wins, .row2 { grid-template-columns: 1fr; }
+      .facts { grid-template-columns: 1fr; }
+      .facts .mini-arch { display: none; }
+      .spec-row { grid-template-columns: 1fr; padding: 1.5rem 0; }
+      .spec-row > i { font-size: 1.3rem; }
+      .spec-row p, .spec-row .tags { grid-column: 1; }
+      /* journey becomes a vertical trace */
+      .path { grid-template-columns: 1fr; row-gap: 2.25rem; padding-left: 2.25rem; margin-top: 2.5rem; }
+      .path::before { display: block; top: 0; bottom: 0; left: 9px; right: auto; width: 2px; height: auto; background: linear-gradient(180deg, rgba(200,153,90,0.35), var(--gold)); }
+      .stop { padding-top: 0; }
+      .stop::before { left: -2.25rem; top: 2px; }
+      .stop.now { padding: 1.5rem; margin-left: -0.5rem; }
+      .stop.now::before { left: -1.75rem; top: 1.6rem; }
+      .stop.now .yr { margin-top: 0; }
+      #runner { height: 120px; }
+      footer { flex-direction: column; }
+      footer a { margin: 0 1.25rem 0 0; }
+    }
+    /* phones turned sideways */
+    @media (max-height: 500px) and (orientation: landscape) {
+      #hero { min-height: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .hero-traces.zap { display: none; }
+    }
+  </style>
+  <script>
+    /* If a demo video is missing, show its screenshot instead; if that's missing too, show the placeholder. */
+    function vidFail(src) {
+      const v = src.parentElement, ph = v.nextElementSibling, poster = v.getAttribute('poster');
+      v.style.display = 'none';
+      if (!poster) { ph.style.display = 'flex'; return; }
+      const img = new Image();
+      img.alt = v.getAttribute('aria-label') || '';
+      img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+      img.onerror = () => { img.remove(); ph.style.display = 'flex'; };
+      img.src = poster;
+      v.after(img);
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Circuit-trace navigation (desktop) -->
+  <nav class="rail" aria-label="Sections">
+    <a class="rail-mono" href="#hero" aria-label="Back to top">JMP</a>
+    <div class="trace" id="trace">
+      <div class="trace-fill" id="traceFill"></div>
+      <a class="pad" href="#hero"    data-sec="hero"><span>Home</span></a>
+      <a class="pad" href="#work"    data-sec="work"><span>Projects</span></a>
+      <a class="pad" href="#about"   data-sec="about"><span>About</span></a>
+      <a class="pad" href="#skills"  data-sec="skills"><span>Skills</span></a>
+      <a class="pad" href="#journey" data-sec="journey"><span>Journey</span></a>
+      <a class="pad" href="#contact" data-sec="contact"><span>Contact</span></a>
+    </div>
+    <div class="rail-social">
+      <a href="https://github.com/judielmichaellaprotasio" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+      <a href="https://www.facebook.com/judielmichaella.protasio" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+      <a href="mailto:protasiojudielmichaella@gmail.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
+    </div>
+  </nav>
+
+  <!-- Mobile top bar -->
+  <header class="topbar">
+    <a href="#hero" class="rail-mono">JMP</a>
+    <button aria-label="Open menu" aria-expanded="false" aria-controls="mmenu" id="menuBtn"><i class="bi bi-list"></i></button>
+    <div class="topbar-progress" id="topProgress"></div>
+  </header>
+  <nav class="mmenu" id="mmenu" aria-label="Sections">
+    <a href="#work">Projects</a>
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#journey">Journey</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <main>
+
+    <!-- ═══ HERO ═══ -->
+    <section id="hero">
+      <svg class="hero-traces" id="heroTraces" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#1E3050" stroke-width="2">
+          <path d="M0 120 H260 L320 180 H620"/>
+          <path d="M0 640 H180 L240 580 H520 L580 520 H760"/>
+          <path d="M1200 90 H980 L920 150 H860"/>
+          <path d="M1200 700 H1040 L980 760 H700"/>
+        </g>
+        <g fill="#1E3050">
+          <rect x="614" y="174" width="12" height="12" rx="2"/>
+          <rect x="754" y="514" width="12" height="12" rx="2"/>
+          <rect x="854" y="144" width="12" height="12" rx="2"/>
+          <rect x="694" y="754" width="12" height="12" rx="2"/>
+        </g>
+      </svg>
+
+      <div class="hero-text">
+        <p class="hero-school">BS Information System student at Davao del Norte State College</p>
+        <h1 class="hero-name">
+          <span class="l"><span>Judiel</span></span>
+          <span class="l"><span>Michaella</span></span>
+          <span class="l"><span>Protasio<span class="dot">.</span></span></span>
+        </h1>
+        <p class="hero-intro">I build <strong>Java systems</strong>, fix and network computers, and made a <strong>pixel-art game</strong> set in my hometown, Panabo City.</p>
+        <div class="btns">
+          <a href="#work" class="btn btn-gold">See my projects</a>
+          <a href="#contact" class="btn btn-line">Get in touch</a>
+        </div>
+      </div>
+
+      <div class="hero-photo">
+        <div class="arch">
+          <img src="img/profile pic.png" alt="Portrait of Judiel Michaella Protasio"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+          <div class="fallback">JMP</div>
+        </div>
+        <div class="seal" aria-label="Computer Systems Servicing NC II certified">
+          <svg viewBox="0 0 124 124" aria-hidden="true">
+            <defs><path id="ring" d="M62,62 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs>
+            <text><textPath href="#ring">COMPUTER SYSTEMS SERVICING ✦ CERTIFIED ✦</textPath></text>
+          </svg>
+          <b>NC II</b>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        <div><b>4</b>projects built</div>
+        <div><b>CSS NC II</b>certified</div>
+        <div><b><span class="live"></span>Open</b>to internships and collaborations</div>
+      </div>
+    </section>
+
+    <!-- ═══ PROJECTS ═══ -->
+    <section id="work">
+      <div class="sec-head">
+        <h2 class="h2">Things I've built</h2>
+        <p class="lede">A game you can play in your browser, two Java management systems, and the site you're looking at.</p>
+      </div>
+
+      <!-- Featured: RUN MIL! -->
+      <article class="feature">
+        <a class="pixel-frame" href="https://judielmichaellaprotasio.github.io/RUN-MIL/" target="_blank" rel="noopener" aria-label="Play RUN MIL! in your browser">
+          <div class="screen">
+            <video class="proj-video pixel" autoplay muted loop playsinline preload="metadata" poster="Judiel%20Michaella%20Protasio_Portfolio/img/runmil.png" aria-label="RUN MIL! gameplay">
+              <source src="Judiel%20Michaella%20Protasio_Portfolio/img/runmil.mp4" type="video/mp4"
+                onerror="vidFail(this)"/>
+            </video>
+            <div class="ph"><i class="bi bi-controller"></i>img/runmil.mp4</div>
+          </div>
+        </a>
+        <div>
+          <p class="pixel-tag">Featured game</p>
+          <h3>RUN MIL!</h3>
+          <p class="tagline">Run. Survive. Escape.</p>
+          <p class="desc">A 2D pixel-art endless runner and monster-survival game set in real places around Panabo City. You play as Mil, running as far as you can while beating monsters, finding companions and trying to escape. It also has levels and XP, coins and gems, a shop, equipment, character customization, a collection book, achievements and daily missions.</p>
+          <ul class="places" aria-label="Locations">
+            <li class="open"><i class="bi bi-geo-alt-fill"></i>Panabo City Park</li>
+            <li><i class="bi bi-lock"></i>DNSC Campus</li>
+            <li><i class="bi bi-lock"></i>Mangrove Forest</li>
+            <li><i class="bi bi-lock"></i>Panabo Seawall</li>
+          </ul>
+          <div class="btns">
+            <a href="https://judielmichaellaprotasio.github.io/RUN-MIL/" target="_blank" rel="noopener" class="btn btn-gold"><i class="bi bi-play-fill"></i>Play in your browser</a>
+          </div>
+        </div>
+        <div class="runner-wrap">
+          <div class="runner-head">
+            <p>Warm-up: help Mil jump the monsters</p>
+            <span id="runScore">Score 0  Best 0</span>
+          </div>
+          <canvas id="runner" tabindex="0" role="button" aria-label="Mini game. Press Space or tap to make Mil jump."></canvas>
+        </div>
+      </article>
+
+      <!-- Systems -->
+      <div class="systems">
+
+        <a class="sys" href="https://github.com/judielmichaellaprotasio/Apartment_Management_System" target="_blank" rel="noopener">
+          <div class="screen">
+            <video class="proj-video" autoplay muted loop playsinline preload="metadata" poster="img/dashboard.png" aria-label="Apartment Management System demo">
+              <source src="Judiel%20Michaella%20Protasio_Portfolio/img/apartment.mp4" type="video/mp4"
+                onerror="vidFail(this)"/>
+            </video>
+            <div class="ph"><i class="bi bi-camera-video"></i>img/apartment.mp4</div>
+            <span class="demo-chip"><i class="bi bi-play-fill"></i>Demo</span>
+          </div>
+          <p class="kind">Java desktop app</p>
+          <h3>Apartment Management System <i class="bi bi-arrow-up-right"></i></h3>
+          <p>Centralizes rental operations with automated billing trackers, live tenant and room occupancy, urgent-due payment alerts, and revenue analytics for property admins.</p>
+          <div class="tags"><span>Java</span><span>GUI</span><span>MySQL</span></div>
+        </a>
+
+        <a class="sys" href="https://github.com/judielmichaellaprotasio/Dormitory_Management_System" target="_blank" rel="noopener">
+          <div class="screen">
+            <video class="proj-video" autoplay muted loop playsinline preload="metadata" poster="img/studentdorm.png" aria-label="Dormitory Management System demo">
+              <source src="Judiel%20Michaella%20Protasio_Portfolio/img/dormitory.mp4" type="video/mp4"
+                onerror="vidFail(this)"/>
+            </video>
+            <div class="ph"><i class="bi bi-camera-video"></i>img/dormitory.mp4</div>
+            <span class="demo-chip"><i class="bi bi-play-fill"></i>Demo</span>
+          </div>
+          <p class="kind">Java console system</p>
+          <h3>Dormitory Management System <i class="bi bi-arrow-up-right"></i></h3>
+          <p>Separate Admin and Occupant portals handle room allocations, student accounts and billing for a dormitory.</p>
+          <div class="tags"><span>Java</span><span>Console</span></div>
+        </a>
+
+        <a class="sys" href="https://github.com/judielmichaellaprotasio/judielmichaellaprotasio.github.io/tree/main/Judiel%20Michaella%20Protasio_Portfolio" target="_blank" rel="noopener">
+          <div class="screen">
+            <video class="proj-video" autoplay muted loop playsinline preload="metadata" poster="img/portfolio.png" aria-label="Portfolio website walkthrough">
+              <source src="img/portfolio.mp4" type="video/mp4"
+                onerror="vidFail(this)"/>
+            </video>
+            <div class="ph"><i class="bi bi-camera-video"></i>img/portfolio.mp4</div>
+            <span class="demo-chip"><i class="bi bi-play-fill"></i>Demo</span>
+          </div>
+          <p class="kind">Website</p>
+          <h3>Personal Portfolio <i class="bi bi-arrow-up-right"></i></h3>
+          <p>This site: a responsive, hand-built portfolio to showcase my academic projects and skills.</p>
+          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span></div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ═══ ABOUT ═══ -->
+    <section id="about">
+      <div class="about-grid">
+        <div>
+          <h2 class="h2">About me</h2>
+          <p class="about-lead">Hi, I'm Judiel Michaella — a first-year <em>Information System</em> student at Davao del Norte State College in New Visayas, Panabo City.</p>
+          <p class="about-body">I've been a consistent honor student from elementary through senior high school. I hold a Computer Systems Servicing NC II certification, and I enjoy work that mixes creative problem-solving with teamwork.</p>
+          <div class="wins">
+            <div class="win"><i class="bi bi-trophy"></i><div><b>Consistent honor student</b><span>Elementary through senior high</span></div></div>
+            <div class="win"><i class="bi bi-cpu"></i><div><b>CSS NC II passer</b><span>Computer Systems Servicing</span></div></div>
+          </div>
+        </div>
+        <aside class="facts">
+          <div class="mini-arch">
+            <img src="img/profile pic.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"/>
+            <div class="fallback">JMP</div>
+          </div>
+          <dl>
+            <div><dt>Full name</dt><dd>Judiel Michaella Protasio</dd></div>
+            <div><dt>Studying</dt><dd>BS Information System, 2025 to present</dd></div>
+            <div><dt>Based in</dt><dd>Panabo City, Davao del Norte, Philippines</dd></div>
+            <div><dt>Speaks</dt><dd>English, Tagalog, Filipino</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═══ SKILLS ═══ -->
+    <section id="skills">
+      <h2 class="h2">What I work with</h2>
+      <div class="spec">
+        <div class="spec-row">
+          <i class="bi bi-cup-hot"></i>
+          <h3>Java</h3>
+          <p>Object-oriented programming, logic building, and console and GUI applications connected to a central database.</p>
+          <div class="tags"><span>OOP</span><span>GUI</span><span>MySQL</span></div>
+        </div>
+        <div class="spec-row">
+          <i class="bi bi-diagram-3"></i>
+          <h3>Networking &amp; hardware</h3>
+          <p>Network fundamentals, troubleshooting and computer servicing, backed by my CSS NC II certification.</p>
+          <div class="tags"><span>Networking</span><span>Troubleshooting</span></div>
+        </div>
+        <div class="spec-row">
+          <i class="bi bi-controller"></i>
+          <h3>Game &amp; web</h3>
+          <p>Designing pixel-art games and responsive web pages that run right in the browser.</p>
+          <div class="tags"><span>HTML</span><span>CSS</span><span>Pixel art</span></div>
+        </div>
+        <div class="spec-row">
+          <i class="bi bi-windows"></i>
+          <h3>Productivity &amp; OS</h3>
+          <p>Confident with office software and Windows for academic and office work.</p>
+          <div class="tags"><span>MS Office</span><span>Windows</span></div>
+        </div>
+        <div class="spec-row">
+          <i class="bi bi-people"></i>
+          <h3>Working with people</h3>
+          <p>Clear communication, a problem-solving mindset and a collaborative attitude on teams.</p>
+          <div class="tags"><span>Communication</span><span>Problem-solving</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ JOURNEY ═══ -->
+    <section id="journey">
+      <h2 class="h2">How I got here</h2>
+      <ol class="path">
+        <li class="stop">
+          <p class="yr">2013–2019</p>
+          <h3>Elementary</h3>
+          <p class="where">Rizal Elementary School</p>
+          <p>Consistent honor student, where my curiosity and love for learning started.</p>
+        </li>
+        <li class="stop">
+          <p class="yr">2019–2023</p>
+          <h3>Junior high</h3>
+          <p class="where">Panabo City National High School</p>
+          <p>Kept my honors standing and got interested in technology and computing.</p>
+        </li>
+        <li class="stop">
+          <p class="yr">2023–2025</p>
+          <h3>Senior high, ICT track</h3>
+          <p class="where">Panabo City National High School</p>
+          <p>Finished the ICT strand, earned CSS NC II, and had my first hands-on work in web development and networking.</p>
+        </li>
+        <li class="stop now">
+          <p class="yr">2025–now</p>
+          <h3>College</h3>
+          <p class="where">Davao del Norte State College</p>
+          <p>Studying BS Information System, building projects and growing my skills in Java and modern frameworks.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ═══ CONTACT ═══ -->
+    <section id="contact">
+      <div class="contact-grid">
+        <div>
+          <h2 class="h2">Let's work together</h2>
+          <p class="lede">Have an internship, a collaboration idea or a question? Send me a message.</p>
+          <a class="big-mail" href="mailto:protasiojudielmichaella@gmail.com">protasiojudielmichaella@gmail.com</a>
+          <ul class="links">
+            <li><a href="tel:+639503133494"><i class="bi bi-telephone"></i>+63 950 3133 494</a></li>
+            <li><a href="https://github.com/judielmichaellaprotasio" target="_blank" rel="noopener"><i class="bi bi-github"></i>github.com/judielmichaellaprotasio</a></li>
+            <li><a href="https://www.facebook.com/judielmichaella.protasio" target="_blank" rel="noopener"><i class="bi bi-facebook"></i>Facebook</a></li>
+          </ul>
+        </div>
+
+        <form class="msg" id="msgForm">
+          <h3>Send a message</h3>
+          <div class="row2">
+            <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" required/></div>
+            <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" required/></div>
+          </div>
+          <div class="field"><label for="f-subj">Subject</label><input id="f-subj" name="subject" type="text"/></div>
+          <div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" required></textarea></div>
+          <button type="submit" class="btn btn-gold">Send message</button>
+          <p class="form-note">This opens your email app with your message filled in.</p>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Judiel Michaella Protasio, Panabo City, Davao del Norte</span>
+      <span>
+        <a href="https://github.com/judielmichaellaprotasio" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://m.me/judielmichaella.protasio" target="_blank" rel="noopener">Messenger</a>
+        <a href="mailto:protasiojudielmichaella@gmail.com">Email</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ── Circuit trace: fill with scroll, place a pad where each section starts ── */
+    const fill = document.getElementById('traceFill');
+    const topProg = document.getElementById('topProgress');
+    const pads = [...document.querySelectorAll('.pad')];
+    const secs = pads.map(p => document.getElementById(p.dataset.sec));
+    let marks = [];
+
+    function layout() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      marks = secs.map(s => Math.min(1, Math.max(0, (s.offsetTop - innerHeight * 0.35) / max)));
+      marks[0] = 0;
+      pads.forEach((p, i) => p.style.top = (marks[i] * 100) + '%');
+      update();
+    }
+    function update() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const prog = max > 0 ? Math.min(1, scrollY / max) : 0;
+      fill.style.transform = `scaleY(${prog})`;
+      topProg.style.transform = `scaleX(${prog})`;
+      let cur = 0;
+      marks.forEach((m, i) => { if (prog >= m - 0.001) cur = i; });
+      pads.forEach((p, i) => {
+        p.classList.toggle('reached', i <= cur);
+        p.classList.toggle('current', i === cur);
+        if (i === cur) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+      });
+    }
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', layout);
+    addEventListener('load', layout);
+    layout();
+
+    /* ── Mobile menu ── */
+    const btn = document.getElementById('menuBtn'), menu = document.getElementById('mmenu');
+    btn.addEventListener('click', () => {
+      const open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+      btn.innerHTML = open ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-list"></i>';
+    });
+    menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      menu.classList.remove('open'); btn.setAttribute('aria-expanded', false);
+      btn.innerHTML = '<i class="bi bi-list"></i>';
+    }));
+
+    /* ── Demo videos: play only while on screen ── */
+    const vids = document.querySelectorAll('.proj-video');
+    vids.forEach(v => { v.pause(); if (reduce) v.removeAttribute('autoplay'); });
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e =>
+        e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: 0.35 });
+      vids.forEach(v => io.observe(v));
+    }
+
+    /* ── Hero: gold traces light up around the cursor, plus one current pulse on load ── */
+    const hero = document.getElementById('hero'), base = document.getElementById('heroTraces');
+    const lit = base.cloneNode(true); lit.removeAttribute('id'); lit.classList.add('lit');
+    base.after(lit);
+    if (!reduce) { const zap = base.cloneNode(true); zap.removeAttribute('id'); zap.classList.add('zap'); lit.after(zap); }
+    if (matchMedia('(hover: hover)').matches) {
+      hero.addEventListener('pointermove', e => {
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        hero.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+      hero.addEventListener('pointerleave', () => { hero.style.setProperty('--mx', '-999px'); });
+    }
+
+    /* ── Mini runner ── */
+    (function runner() {
+      const cv = document.getElementById('runner'); if (!cv) return;
+      const ctx = cv.getContext('2d'), out = document.getElementById('runScore');
+      const P = 4;
+      const COL = { H:'#9A7040', S:'#E2C08A', E:'#0D1B2A', T:'#C8995A', L:'#DDE1E7', M:'#8FA3BA', W:'#FFFFFF' };
+      const top = ['..HHHH..','.HHHHHH.','.HSSSSH.','..SSESE.','..SSSS..','.TTTTTT.','S.TTTT.S'];
+      const RUN = [top.concat(['..LLLL..','.LL..L..','.L....L.']), top.concat(['..LLLL..','..L.LL..','..LL.L..'])];
+      const MON = ['..MMM..','.MMMMM.','MWEMWEM','MMMMMMM','M.M.M.M'];
+      const MIL_W = 8 * P, MIL_H = 10 * P, MON_W = 7 * P, MON_H = 5 * P;
+      let W = 0, H = 0, ground = 0;
+      let mil, mons, dist, nextGap, speed, score, frame, flash, started = false, visible = false, raf = null, last = 0;
+      let best = 0; try { best = +localStorage.getItem('runmilBest') || 0; } catch (e) {}
+
+      function size() {
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        W = cv.clientWidth; H = cv.clientHeight;
+        cv.width = W * dpr; cv.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false;
+        ground = H - 18;
+        if (!raf) draw();
+      }
+      function reset() { mil = { x: 36, y: 0, vy: 0 }; mons = []; dist = 0; nextGap = 260; speed = 4; score = 0; frame = 0; }
+      function sprite(rows, x, y) {
+        rows.forEach((row, r) => [...row].forEach((ch, c) => {
+          if (ch !== '.') { ctx.fillStyle = COL[ch]; ctx.fillRect(Math.round(x + c * P), Math.round(y + r * P), P, P); }
+        }));
+      }
+      function jump() {
+        if (!started) { started = true; loop(); }
+        if (mil.y === 0) mil.vy = 8.6;
+      }
+      function report() {
+        out.textContent = `Score ${score}  Best ${best}`;
+      }
+      function step(k) {
+        frame += k; dist += speed * k; speed = Math.min(8, speed + 0.0012 * k);
+        // physics
+        if (mil.y > 0 || mil.vy > 0) { mil.y += mil.vy * k; mil.vy -= 0.55 * k; if (mil.y <= 0) { mil.y = 0; mil.vy = 0; } }
+        // monsters
+        nextGap -= speed * k;
+        if (nextGap <= 0) { mons.push({ x: W + 10, passed: false }); nextGap = 230 + Math.random() * 260 + speed * 12; }
+        mons.forEach(m => m.x -= speed * k);
+        mons = mons.filter(m => m.x > -MON_W);
+        for (const m of mons) {
+          const hitX = m.x < mil.x + MIL_W - 6 && m.x + MON_W > mil.x + 6;
+          const hitY = mil.y < MON_H - 4;
+          if (hitX && hitY) { flash = 50; score = 0; mons = []; speed = 4; report(); break; }
+          if (!m.passed && m.x + MON_W < mil.x) {
+            m.passed = true; score++;
+            if (score > best) { best = score; try { localStorage.setItem('runmilBest', best); } catch (e) {} }
+            report();
+          }
+        }
+        if (flash > 0) flash -= k;
+      }
+      function draw() {
+        if (!W) return;
+        ctx.clearRect(0, 0, W, H);
+        // ground: gold line + moving pixel dashes
+        ctx.fillStyle = '#C8995A'; ctx.fillRect(0, ground, W, 2);
+        ctx.fillStyle = 'rgba(200,153,90,0.35)';
+        const off = (dist || 0) % 28;
+        for (let x = -off; x < W; x += 28) ctx.fillRect(x, ground + 8, 8, 4);
+        // monsters + Mil
+        (mons || []).forEach(m => sprite(MON, m.x, ground - MON_H));
+        if (mil) {
+          const f = mil.y > 0 ? RUN[0] : RUN[Math.floor(frame / 7) % 2];
+          if (!(flash > 0 && Math.floor(flash / 5) % 2)) sprite(f, mil.x, ground - MIL_H - mil.y);
+        }
+        ctx.font = '12px Silkscreen, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#E2C08A';
+        if (!started) ctx.fillText(matchMedia('(hover: none)').matches ? 'Tap to jump' : 'Click or press Space to jump', W / 2, 30);
+        else if (flash > 0) ctx.fillText('Ouch! Try again', W / 2, 30);
+      }
+      function loop(t) {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(function tick(now) {
+          if (!visible) { raf = null; return; }
+          const k = last ? Math.min(3, (now - last) / 16.67) : 1; last = now;
+          if (started) step(k);
+          draw();
+          raf = requestAnimationFrame(tick);
+        });
+      }
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+      cv.addEventListener('keydown', e => {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter') { e.preventDefault(); jump(); }
+      });
+      new IntersectionObserver(es => {
+        visible = es[0].isIntersecting; last = 0;
+        if (visible && started) loop(); else draw();
+      }, { threshold: 0.2 }).observe(cv);
+      addEventListener('resize', size);
+      reset(); report(); size();
+      document.fonts && document.fonts.ready.then(draw);
+    })();
+
+    /* ── Contact form → opens the visitor's email app ── */
+    document.getElementById('msgForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const f = e.target;
+      const subject = f.subject.value || `Portfolio message from ${f.name.value}`;
+      const body = `${f.message.value}\n\n— ${f.name.value} (${f.email.value})`;
+      location.href = `mailto:protasiojudielmichaella@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  })();
+  </script>
+</body>
+</html>
